@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Numerology Charm</title>
+
+<style>
+body{
+  background:#0b0d0c;
+  color:#e6e2d6;
+  font-family: Georgia, serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+  text-align:center;
+}
+.container{
+  width:420px;
+  padding:20px 24px;
+  opacity:0;
+  animation:fadeIn 1.2s ease forwards;
+}
+@keyframes fadeIn{ to{opacity:1;} }
+.charm{
+  font-size:0.95em;
+  line-height:1.75;
+  opacity:0.86;
+  white-space:pre-line;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="charm" id="charm"></div>
+</div>
+
+<script>
+const TZ = "Australia/Brisbane";
+
+function getPartsInTZ(date, timeZone){
+  const parts = new Intl.DateTimeFormat("en-AU",{
+    timeZone,
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).formatToParts(date);
+  const map = {};
+  for(const p of parts) map[p.type] = p.value;
+  return map;
+}
+
+function digitalRoot(n){
+  let x = Math.abs(Number(n)) || 0;
+  while(x > 9){
+    let s = 0;
+    const str = String(x);
+    for(let i=0;i<str.length;i++) s += Number(str[i]);
+    x = s;
+  }
+  return x === 0 ? 0 : x;
+}
+
+function universalDayNumber(dd, mm, yyyy){
+  const yearSum = String(yyyy).split("").reduce((a,c)=>a+Number(c),0);
+  return digitalRoot(Number(dd) + Number(mm) + yearSum);
+}
+
+const CHARMS = {
+  1:"One clear spark, one brave start,\nI choose the path that calls my heart.",
+  2:"Soft and steady, I make space,\nFor harmony, for gentle grace.",
+  3:"I speak, I sing, I let it move,\nCreation blooms in what I choose.",
+  4:"I ground, I build, I tend the root,\nSmall steps today make futures true.",
+  5:"I welcome change, I loosen fear,\nNew roads open when I am near.",
+  6:"I nourish life in word and deed,\nLove is the spell I plant and feed.",
+  7:"I listen deep, I trust the thread,\nQuiet wisdom guides my steps ahead.",
+  8:"I claim my power, clean and bright,\nI act with purpose, I stand in light.",
+  9:"I bless the ending, set it free,\nWhat is complete returns to me.",
+  0:"I pause, I clear, I start again,\nThe gate is open, here and then."
+};
+
+(function render(){
+  const now = new Date();
+  const p = getPartsInTZ(now, TZ);
+
+  const dd = Number(p.day);
+  const mm = Number(p.month);
+  const yyyy = Number(p.year);
+
+  const uDay = universalDayNumber(dd, mm, yyyy);
+  document.getElementById("charm").innerText = CHARMS[uDay] || CHARMS[0];
+})();
+</script>
+</body>
+</html>
